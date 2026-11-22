@@ -3,6 +3,9 @@
 
 # Environment variables and secrets
 .env
+.env.*
+# Allow an example environment file if you create one later
+!.env.example
 
 # Raw downloaded data
 data/raw/
@@ -21,3 +24,6 @@ data/manual/
 data/clean/
 
 .Rhistory
+
+# Saved machine learning models
+model/*.joblib
