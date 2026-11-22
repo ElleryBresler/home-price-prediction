@@ -19,12 +19,13 @@ def check_database_schema():
 
     connection = None
     required_tables = {
-        "dim_property",
-        "dim_location",
-        "dim_date",
-        "fact_economic_conditions",
-        "fact_home_sale",
-        "ml_feature_table",
+    "dim_property",
+    "dim_location",
+    "dim_date",
+    "fact_economic_conditions",
+    "fact_home_sale",
+    "ml_feature_table",
+    "ai_summaries",
     }
 
     try:
@@ -105,6 +106,9 @@ def main():
 
         # 5. Train, compare, evaluate, and save model predictions.
         ("Train and evaluate predictive models", "model/train_model.py"),
+
+        # 6. Generate AI summaries for test predictions.
+        ("Generate AI prediction summaries", "dashboard/AI/generate_summaries.py"),
     ]
 
     print("HOME PRICE PREDICTION PIPELINE", flush=True)

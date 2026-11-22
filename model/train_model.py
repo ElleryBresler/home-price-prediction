@@ -7,7 +7,7 @@
 # --------------------------------------
 import os
 from pathlib import Path
-
+import joblib
 import pandas as pd
 import psycopg2
 import matplotlib
@@ -319,6 +319,24 @@ def main():
         print(f"Validation MAE: ${gradient_mae:,.2f}")
         print(f"Test MAE: ${test_mae:,.2f}")
 
+        # STEP 6A: SAVE TRAINED MODEL
+        # Create a folder for the saved model.
+        model_dir = PROJECT_DIR / "model"
+        model_dir.mkdir(parents=True, exist_ok=True)
+
+        # Package the model and information needed to use it later.
+        model_bundle = {
+            "model": gradient_model,
+            "feature_columns": list(X_train.columns),
+            "test_mae": test_mae,
+            "model_name": best_model_name
+        }
+
+        # Save the model bundle.
+        model_path = model_dir / "gradient_boosting_model.joblib"
+        joblib.dump(model_bundle, model_path)
+
+        print(f"\nSaved trained model to: {model_path}")
         # STEP 7: FEATURE IMPORTANCE
 
         feature_importance = pd.DataFrame({

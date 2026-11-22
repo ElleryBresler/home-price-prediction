@@ -117,3 +117,13 @@ CREATE TABLE IF NOT EXISTS ml_feature_table (
     neighborhood_timber INTEGER NOT NULL DEFAULT 0,
     neighborhood_veenker INTEGER NOT NULL DEFAULT 0
 );
+
+
+-- Stores AI-generated explanations for test predictions.
+CREATE TABLE IF NOT EXISTS ai_summaries (
+    sale_id INTEGER PRIMARY KEY
+        REFERENCES fact_home_sale(sale_id),
+    summary TEXT NOT NULL,
+    generated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    model_name TEXT NOT NULL
+);
