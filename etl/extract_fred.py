@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import os
+import time
 
 import requests
 from dotenv import load_dotenv
@@ -25,12 +26,42 @@ def main():
         "observation_start": "2006-01-01",
     }
 
-    response = requests.get(URL, params=params, timeout=30)
-    response.raise_for_status()
+    data = None
 
-    data = response.json()
+    for attempt in range(1, 4):
+        try:
+            print(f"Requesting FRED data (attempt {attempt}/3)...")
+
+            response = requests.get(URL, params=params, timeout=60)
+            response.raise_for_status()
+
+            data = response.json()
+            break
+
+        except requests.exceptions.RequestException as error:
+            status = getattr(error.response, "status_code", None)
+
+            if status not in (500, 502, 503, 504) and status is not None:
+                raise RuntimeError(
+                    f"FRED request failed with HTTP {status}. "
+                    "Check your API credentials and request parameters."
+                ) from None
+
+            if attempt == 3:
+                raise RuntimeError(
+                    "FRED API remained unavailable after 3 attempts. "
+                    "Try again later."
+                ) from None
+
+            wait = attempt * 5
+            print(f"FRED temporarily unavailable. Retrying in {wait} seconds...")
+            time.sleep(wait)
+
+    if not data or "observations" not in data:
+        raise ValueError("FRED returned an unexpected response.")
 
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
+
     OUTPUT_FILE.write_text(
         json.dumps(data, indent=2),
         encoding="utf-8",
